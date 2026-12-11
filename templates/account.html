@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My Account — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:46px;">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px;">
+      <div>
+        <span class="eyebrow">Customer Dashboard</span>
+        <h1 class="section-title">Welcome, {{ current_user.name }}</h1>
+      </div>
+      <form action="{{ url_for('logout_submit') }}" method="post">
+        <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+      </form>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:0.85fr 1.15fr;">
+      <div class="summary-box" style="background:var(--card);">
+        <h2 style="font-family:var(--serif);font-size:24px;font-weight:500;margin:0 0 18px;">Profile Information</h2>
+
+        {% if profile_updated %}
+          <div class="alert alert-success">Profile updated successfully.</div>
+        {% endif %}
+        {% if profile_error %}
+          <div class="alert alert-error">{{ profile_error }}</div>
+        {% endif %}
+
+        <form action="{{ url_for('account_profile_submit') }}" method="post" class="form-grid">
+          <div class="field">
+            <label for="profile_name">Full Name</label>
+            <input id="profile_name" name="name" type="text" required value="{{ current_user.name }}" />
+          </div>
+          <div class="field">
+            <label for="profile_email">Email Address</label>
+            <input id="profile_email" type="email" value="{{ current_user.email }}" disabled />
+          </div>
+          <div class="field">
+            <label for="profile_phone">Phone Number</label>
+            <input id="profile_phone" name="phone" type="tel" value="{{ current_user.phone }}" placeholder="9876543210" />
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <div>
+        <h2 style="font-family:var(--serif);font-size:24px;font-weight:500;margin:0 0 18px;">Order History</h2>
+        {% if orders %}
+          {% for order in orders %}
+            <div class="order-card">
+              <div class="order-card-head">
+                <div>
+                  <strong style="font-size:15px;">{{ order.order_number }}</strong>
+                  <div style="font-size:12px;color:var(--muted);">{{ order.created_at }} UTC</div>
+                </div>
+                <span class="status-tag">{{ order.status }}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="font-size:14px;color:var(--muted);">
+                  {{ order.total_items }} {{ 'item' if order.total_items == 1 else 'items' }} &middot;
+                  {{ order.payment_method }} &middot;
+                  <strong style="color:var(--ink);">{{ order.total_formatted }}</strong>
+                </div>
+                <a href="{{ url_for('order_detail_page', order_number=order.order_number) }}" class="btn btn-secondary btn-sm">
+                  View Details
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <h3>No Orders Yet</h3>
+            <p>Once you place an order, you can track its details and status here.</p>
+            <a href="{{ url_for('catalogue_page') }}" class="btn btn-primary">Explore Catalogue</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

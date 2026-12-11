@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}MODAVÉ — Wear Your Style. Define Your Identity.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <img
+    src="/static/images/hero-editorial.jpg"
+    alt="MODAVÉ Autumn Winter Editorial"
+    class="hero-bg"
+    onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';"
+  />
+  <div class="hero-scrim"></div>
+  <div class="container">
+    <div class="hero-content">
+      <span class="eyebrow">Autumn / Winter Editorial · 2026</span>
+      <h1 class="hero-title">Wear Your Style.<br />Define Your Identity.</h1>
+      <p class="hero-subtitle">
+        Architectural tailoring, breathable European flax, and tactile knitwear designed for effortless poise across Men, Women, Kids, and Accessories.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('catalogue_page') }}" class="btn btn-light">Shop Now</a>
+        <a href="{{ url_for('catalogue_page', sort='newest') }}" class="btn btn-secondary" style="color:#faf8f4;border-color:rgba(250,248,244,0.6);">Explore New Arrivals</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Curated Departments</span>
+        <h2 class="section-title">Featured Categories</h2>
+      </div>
+      <a href="{{ url_for('catalogue_page') }}" class="section-link">View Full Catalogue</a>
+    </div>
+
+    <div class="category-grid">
+      <a href="{{ url_for('catalogue_page', category='Men') }}" class="category-card">
+        <img src="/static/images/cat-men.jpg" alt="Men's Collection" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+        <div class="category-overlay">
+          <h3>Men</h3>
+          <span>{{ category_counts.get('Men', 5) }} Tailored Pieces</span>
+        </div>
+      </a>
+      <a href="{{ url_for('catalogue_page', category='Women') }}" class="category-card">
+        <img src="/static/images/cat-women.jpg" alt="Women's Collection" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+        <div class="category-overlay">
+          <h3>Women</h3>
+          <span>{{ category_counts.get('Women', 5) }} Refined Pieces</span>
+        </div>
+      </a>
+      <a href="{{ url_for('catalogue_page', category='Kids') }}" class="category-card">
+        <img src="/static/images/cat-kids.jpg" alt="Kids Collection" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+        <div class="category-overlay">
+          <h3>Kids</h3>
+          <span>{{ category_counts.get('Kids', 5) }} Organic Staples</span>
+        </div>
+      </a>
+      <a href="{{ url_for('catalogue_page', category='Accessories') }}" class="category-card">
+        <img src="/static/images/cat-accessories.jpg" alt="Accessories Collection" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+        <div class="category-overlay">
+          <h3>Accessories</h3>
+          <span>{{ category_counts.get('Accessories', 5) }} Leather &amp; Cashmere</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Most Coveted</span>
+        <h2 class="section-title">Trending Pieces</h2>
+      </div>
+      <a href="{{ url_for('catalogue_page', sort='featured') }}" class="section-link">Shop Trending</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in trending %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="promo-banner">
+      <div>
+        <span class="eyebrow" style="color:#d5c9b6;">Limited Capsule</span>
+        <h2>The Linen &amp; Tailoring Edit</h2>
+        <p>
+          Explore our latest architectural silhouettes crafted in breathable natural yarns. Enjoy complimentary shipping across India on orders above ₹1,999.
+        </p>
+      </div>
+      <div class="promo-banner-action">
+        <a href="{{ url_for('catalogue_page', sort='newest') }}" class="btn btn-light">Explore the Collection</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:16px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Just Landed</span>
+        <h2 class="section-title">New Arrivals</h2>
+      </div>
+      <a href="{{ url_for('catalogue_page', sort='newest') }}" class="section-link">View All New</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in new_arrivals %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-surface">
+  <div class="container">
+    <div class="editorial-split">
+      <div class="editorial-split-img">
+        <img src="/static/images/cat-women.jpg" alt="MODAVÉ Craftsmanship" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+      </div>
+      <div>
+        <span class="eyebrow">Our Philosophy</span>
+        <h2 class="section-title" style="margin-bottom:18px;">Quiet Luxury,<br />Built to Endure.</h2>
+        <p style="color:var(--muted);margin:0 0 16px;">
+          MODAVÉ was founded on a simple conviction: modern clothing should express personal identity without shouting. Every garment is cut from traceable linen, combed Supima cotton, virgin wool, and vegetable-tanned leather.
+        </p>
+        <p style="color:var(--muted);margin:0 0 28px;">
+          Designed in our Mumbai studio with timeless proportions, neutral palettes, and meticulous finishing for wardrobes that outlast seasonal trends.
+        </p>
+        <a href="{{ url_for('catalogue_page') }}" class="btn btn-secondary">Discover the Store</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="newsletter-box">
+      <span class="eyebrow">Private Dispatch</span>
+      <h2 class="section-title" style="margin-bottom:12px;">Join the MODAVÉ Journal</h2>
+      <p style="color:var(--muted);margin:0;">
+        Receive early access to seasonal lookbooks, capsule releases, and studio invitations.
+      </p>
+      <form id="newsletter-form" class="newsletter-form">
+        <input
+          id="newsletter-email"
+          type="email"
+          required
+          placeholder="Enter your email address"
+          aria-label="Newsletter email address"
+        />
+        <button type="submit" class="btn btn-primary">Subscribe</button>
+      </form>
+      <div id="newsletter-feedback" style="display:none;margin-top:16px;text-align:left;"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

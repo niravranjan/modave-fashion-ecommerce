@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="empty-state" style="max-width:620px;margin:0 auto;">
+      <span class="eyebrow">404</span>
+      <h3>{{ message or 'Page Not Found' }}</h3>
+      <p>The page or piece you are looking for may have moved or is no longer available.</p>
+      <a href="{{ url_for('home_page') }}" class="btn btn-primary">Return Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

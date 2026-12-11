@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign In — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrapper">
+      <span class="eyebrow">Client Access</span>
+      <h1 class="section-title" style="margin-bottom:10px;">Sign In</h1>
+      <p style="color:var(--muted);margin:0 0 24px;font-size:14px;">
+        Access your MODAVÉ wardrobe, saved shopping bag, and order history.
+      </p>
+
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <form action="{{ url_for('login_submit') }}" method="post" class="form-grid">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" required value="{{ email }}" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;color:var(--muted);">
+        New to MODAVÉ?
+        <a href="{{ url_for('register_page', next=next_url) }}" style="color:var(--ink);font-weight:600;text-decoration:underline;">Create an account</a>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:18px;margin-bottom:0;font-size:13px;">
+        <strong>Demo Customer:</strong> <code>demo@modave.in</code> / <code>Modave@2026</code>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

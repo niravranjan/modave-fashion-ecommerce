@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Environment & Local Database
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Intermediate deliverables & test artifacts
+deliverables/poster-bg.png
+deliverables/*.html
+.DS_Store
+tests/__pycache__/

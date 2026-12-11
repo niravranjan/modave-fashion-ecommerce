@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Create Account — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrapper">
+      <span class="eyebrow">Join MODAVÉ</span>
+      <h1 class="section-title" style="margin-bottom:10px;">Create Account</h1>
+      <p style="color:var(--muted);margin:0 0 24px;font-size:14px;">
+        Register for seamless checkout and personal order tracking.
+      </p>
+
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <form action="{{ url_for('register_submit') }}" method="post" class="form-grid">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" type="text" required value="{{ form_data.name }}" placeholder="Ananya Sharma" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" required value="{{ form_data.email }}" placeholder="ananya@example.com" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number (Optional)</label>
+          <input id="phone" name="phone" type="tel" value="{{ form_data.phone }}" placeholder="9876543210" />
+        </div>
+        <div class="field">
+          <label for="password">Password (min 8 chars, letters &amp; numbers)</label>
+          <input id="password" name="password" type="password" required minlength="8" />
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" name="confirm_password" type="password" required minlength="8" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;color:var(--muted);">
+        Already have an account?
+        <a href="{{ url_for('login_page', next=next_url) }}" style="color:var(--ink);font-weight:600;text-decoration:underline;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

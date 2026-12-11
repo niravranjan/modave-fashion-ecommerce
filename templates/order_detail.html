@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:46px;">
+  <div class="container" style="max-width:920px;">
+    {% if confirmed %}
+      <div class="alert alert-success" style="padding:20px 24px;margin-bottom:28px;">
+        <strong style="display:block;font-size:16px;margin-bottom:4px;">Thank you — Your MODAVÉ order has been placed.</strong>
+        Order <strong>{{ order.order_number }}</strong> is confirmed under Cash on Delivery ({{ order.total_formatted }}).
+      </div>
+    {% endif %}
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px;">
+      <div>
+        <span class="eyebrow">Order Summary</span>
+        <h1 class="section-title">{{ order.order_number }}</h1>
+        <p style="color:var(--muted);margin:6px 0 0;font-size:13px;">Placed on {{ order.created_at }} UTC</p>
+      </div>
+      <span class="status-tag">Status: {{ order.status }}</span>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1.25fr 0.75fr;">
+      <div class="order-card">
+        <h2 style="font-family:var(--serif);font-size:22px;font-weight:500;margin:0 0 18px;">Items Ordered</h2>
+        {% for item in order["items"] %}
+          <div style="display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+            <img src="{{ item.product_image }}" alt="{{ item.product_name }}" style="width:62px;height:82px;object-fit:cover;background:var(--surface);" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+            <div style="flex:1;">
+              <div style="font-weight:600;">{{ item.product_name }}</div>
+              <div style="font-size:13px;color:var(--muted);">
+                Colour: {{ item.selected_colour }} &middot; Size: {{ item.selected_size }} &middot; Qty: {{ item.quantity }}
+              </div>
+              <div style="font-size:13px;color:var(--muted);">Unit Price: {{ item.unit_price_formatted }}</div>
+            </div>
+            <div style="font-weight:600;">{{ item.line_total_formatted }}</div>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top:16px;">
+          <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal_formatted }}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>{{ order.shipping_formatted }}</span></div>
+          <div class="summary-row summary-total"><span>Total Payable ({{ order.payment_method }})</span><span>{{ order.total_formatted }}</span></div>
+        </div>
+      </div>
+
+      <aside class="summary-box">
+        <h3 style="font-family:var(--serif);font-size:22px;font-weight:500;margin:0 0 14px;">Delivery Details</h3>
+        <p style="margin:0 0 8px;"><strong>{{ order.customer_name }}</strong></p>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:14px;">{{ order.shipping_address }}</p>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:14px;">{{ order.city }}, {{ order.state }} &ndash; {{ order.pin_code }}</p>
+        <p style="margin:0 0 6px;color:var(--muted);font-size:14px;">Phone: +91 {{ order.phone }}</p>
+        <p style="margin:0 0 20px;color:var(--muted);font-size:14px;">Email: {{ order.email }}</p>
+
+        <div style="display:grid;gap:10px;">
+          <a href="{{ url_for('account_page') }}" class="btn btn-secondary btn-full">View All Orders</a>
+          <a href="{{ url_for('catalogue_page') }}" class="btn btn-primary btn-full">Continue Shopping</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

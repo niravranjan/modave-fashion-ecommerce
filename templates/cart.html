@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Shopping Bag — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:46px;">
+  <div class="container">
+    <span class="eyebrow">Your Selection</span>
+    <h1 class="section-title" style="margin-bottom:32px;">Shopping Bag</h1>
+
+    <div id="cart-feedback" style="display:none;"></div>
+
+    {% if cart["items"] %}
+      <div class="two-col-layout" id="cart-layout">
+        <div id="cart-items-container">
+          {% for item in cart["items"] %}
+            <div class="cart-item" data-item-id="{{ item.id }}">
+              <a href="{{ url_for('product_detail_page', slug=item.product_slug) }}" class="cart-item-img">
+                <img src="{{ item.product_image }}" alt="{{ item.product_name }}" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+              </a>
+
+              <div>
+                <span class="product-category">{{ item.category }}</span>
+                <h3 class="product-title" style="margin-top:4px;">
+                  <a href="{{ url_for('product_detail_page', slug=item.product_slug) }}">{{ item.product_name }}</a>
+                </h3>
+                <p style="color:var(--muted);font-size:13px;margin:0 0 8px;">
+                  Colour: <strong>{{ item.colour }}</strong> &middot; Size: <strong>{{ item.size }}</strong>
+                </p>
+                <p style="font-size:14px;font-weight:500;margin:0 0 12px;">
+                  Unit Price: {{ item.unit_price_formatted }}
+                </p>
+                {% if item.stock_issue %}
+                  <p style="color:var(--danger);font-size:12px;margin:0 0 8px;">
+                    Only {{ item.available_stock }} currently in stock. Please adjust quantity.
+                  </p>
+                {% endif %}
+
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                  <div class="qty-control">
+                    <button type="button" class="cart-qty-dec" aria-label="Decrease quantity">&minus;</button>
+                    <input
+                      type="number"
+                      class="cart-qty-input"
+                      min="1"
+                      max="{{ item.available_stock }}"
+                      value="{{ item.quantity }}"
+                      aria-label="Item quantity"
+                    />
+                    <button type="button" class="cart-qty-inc" aria-label="Increase quantity">&plus;</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="cart-remove-btn"
+                    style="background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <div class="cart-item-actions-col" style="text-align:right;">
+                <span style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);display:block;">Line Total</span>
+                <strong class="item-line-total" style="font-size:16px;">{{ item.line_total_formatted }}</strong>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <aside class="summary-box">
+          <h2 style="font-family:var(--serif);font-size:26px;font-weight:500;margin:0 0 18px;">Order Summary</h2>
+
+          <div class="summary-row">
+            <span>Subtotal (<span id="summary-count">{{ cart.item_count }}</span> items)</span>
+            <span id="summary-subtotal">{{ cart.subtotal_formatted }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span id="summary-shipping">{{ cart.shipping_formatted }}</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span id="summary-total">{{ cart.total_formatted }}</span>
+          </div>
+
+          <p id="shipping-note" style="font-size:12px;color:var(--muted);margin:14px 0 22px;">
+            {% if cart.shipping == 0 %}
+              You qualify for complimentary shipping across India.
+            {% else %}
+              Add {{ cart.free_shipping_remaining_formatted }} more to unlock free shipping.
+            {% endif %}
+          </p>
+
+          <div style="display:grid;gap:10px;">
+            <a
+              href="{{ url_for('checkout_page') if current_user else url_for('login_page', next='/checkout') }}"
+              class="btn btn-primary btn-full"
+            >
+              Proceed to Checkout
+            </a>
+            <a href="{{ url_for('catalogue_page') }}" class="btn btn-secondary btn-full">
+              Continue Shopping
+            </a>
+          </div>
+        </aside>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Your Shopping Bag is Empty</h3>
+        <p>Explore our latest tailored linen, knitwear, and handcrafted leather essentials.</p>
+        <a href="{{ url_for('catalogue_page') }}" class="btn btn-primary">Continue Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const feedback = document.getElementById("cart-feedback");
+
+  function showError(msg) {
+    feedback.style.display = "block";
+    feedback.className = "alert alert-error";
+    feedback.textContent = msg;
+  }
+
+  function clearError() {
+    feedback.style.display = "none";
+  }
+
+  function applyCartSummary(cart) {
+    window.updateHeaderCartBadge(cart.item_count);
+    if (!cart.items || cart.items.length === 0) {
+      window.location.reload();
+      return;
+    }
+    document.getElementById("summary-count").textContent = cart.item_count;
+    document.getElementById("summary-subtotal").textContent = cart.subtotal_formatted;
+    document.getElementById("summary-shipping").textContent = cart.shipping_formatted;
+    document.getElementById("summary-total").textContent = cart.total_formatted;
+    const note = document.getElementById("shipping-note");
+    note.textContent = cart.shipping === 0
+      ? "You qualify for complimentary shipping across India."
+      : `Add ${cart.free_shipping_remaining_formatted} more to unlock free shipping.`;
+
+    const byId = new Map(cart.items.map((it) => [String(it.id), it]));
+    document.querySelectorAll(".cart-item").forEach((el) => {
+      const id = el.dataset.itemId;
+      const item = byId.get(id);
+      if (!item) {
+        el.remove();
+        return;
+      }
+      el.querySelector(".cart-qty-input").value = item.quantity;
+      el.querySelector(".item-line-total").textContent = item.line_total_formatted;
+    });
+  }
+
+  async function updateQty(itemId, newQty) {
+    clearError();
+    try {
+      const res = await fetch(`/api/cart/item/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: newQty }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Unable to update quantity.");
+        return false;
+      }
+      applyCartSummary(data.cart);
+      return true;
+    } catch {
+      showError("Network error updating cart.");
+      return false;
+    }
+  }
+
+  async function removeItem(itemId) {
+    clearError();
+    try {
+      const res = await fetch(`/api/cart/item/${itemId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Unable to remove item.");
+        return;
+      }
+      applyCartSummary(data.cart);
+    } catch {
+      showError("Network error removing item.");
+    }
+  }
+
+  document.querySelectorAll(".cart-item").forEach((row) => {
+    const itemId = row.dataset.itemId;
+    const input = row.querySelector(".cart-qty-input");
+    const dec = row.querySelector(".cart-qty-dec");
+    const inc = row.querySelector(".cart-qty-inc");
+    const rm = row.querySelector(".cart-remove-btn");
+
+    dec.addEventListener("click", async () => {
+      const current = parseInt(input.value, 10) || 1;
+      if (current <= 1) {
+        showError("Minimum quantity is 1. Click Remove to delete this item.");
+        return;
+      }
+      await updateQty(itemId, current - 1);
+    });
+
+    inc.addEventListener("click", async () => {
+      const current = parseInt(input.value, 10) || 1;
+      await updateQty(itemId, current + 1);
+    });
+
+    input.addEventListener("change", async () => {
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 1) {
+        input.value = 1;
+        await updateQty(itemId, 1);
+        return;
+      }
+      await updateQty(itemId, val);
+    });
+
+    rm.addEventListener("click", () => removeItem(itemId));
+  });
+})();
+</script>
+{% endblock %}

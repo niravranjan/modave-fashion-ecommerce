@@ -1,0 +1,36 @@
+<article class="product-card">
+  <a href="{{ url_for('product_detail_page', slug=product.slug) }}">
+    <div class="product-card-media">
+      <img
+        src="{{ product.image }}"
+        alt="{{ product.name }}"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';"
+      />
+      <div class="product-badges">
+        {% if product.stock == 0 %}
+          <span class="badge badge-oos">Out of Stock</span>
+        {% elif product.discount_percent > 0 %}
+          <span class="badge badge-accent">{{ product.discount_percent }}% Off</span>
+        {% elif product.is_new_arrival %}
+          <span class="badge">New Arrival</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="product-meta-top">
+      <span class="product-category">{{ product.category }}</span>
+      {% if product.stock > 0 %}
+        <span class="stock-dot">In Stock</span>
+      {% else %}
+        <span class="stock-dot oos">Sold Out</span>
+      {% endif %}
+    </div>
+    <h3 class="product-title">{{ product.name }}</h3>
+    <div class="product-price-row">
+      <span>{{ product.price_formatted }}</span>
+      {% if product.compare_at_price_formatted %}
+        <span class="price-compare">{{ product.compare_at_price_formatted }}</span>
+      {% endif %}
+    </div>
+  </a>
+</article>

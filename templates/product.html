@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:40px;">
+  <div class="container">
+    <nav style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;">
+      <a href="{{ url_for('home_page') }}">Home</a> /
+      <a href="{{ url_for('catalogue_page', category=product.category) }}">{{ product.category }}</a> /
+      <span style="color:var(--ink);">{{ product.name }}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <div class="pdp-gallery">
+        <div class="pdp-main-img">
+          <img
+            id="pdp-main-photo"
+            src="{{ product.gallery_images[0] }}"
+            alt="{{ product.name }}"
+            onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';"
+          />
+        </div>
+        {% if product.gallery_images|length > 1 %}
+          <div class="pdp-thumbs">
+            {% for img_url in product.gallery_images %}
+              <button
+                type="button"
+                class="pdp-thumb {% if loop.first %}active{% endif %}"
+                data-src="{{ img_url }}"
+                aria-label="View image {{ loop.index }}"
+              >
+                <img src="{{ img_url }}" alt="{{ product.name }} view {{ loop.index }}" onerror="this.onerror=null;this.src='/static/images/fallback-editorial.svg';" />
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <span class="eyebrow">{{ product.category }}</span>
+        <h1 class="pdp-title">{{ product.name }}</h1>
+
+        <div class="pdp-price">
+          <span>{{ product.price_formatted }}</span>
+          {% if product.compare_at_price_formatted %}
+            <span class="price-compare" style="font-size:16px;">{{ product.compare_at_price_formatted }}</span>
+            <span class="badge badge-accent">{{ product.discount_percent }}% Off</span>
+          {% endif %}
+        </div>
+
+        <p class="pdp-description">{{ product.description }}</p>
+
+        <div id="pdp-feedback" style="display:none;"></div>
+
+        <div class="option-group">
+          <div class="option-label">
+            <span>Colour</span>
+            <span id="selected-colour-label" style="font-weight:400;color:var(--muted);">Select</span>
+          </div>
+          <div id="colour-options" class="swatch-row"></div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label">
+            <span>Size</span>
+            <span id="selected-stock-label" style="font-weight:400;color:var(--muted);"></span>
+          </div>
+          <div id="size-options" class="size-row"></div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Quantity</span></div>
+          <div class="qty-control">
+            <button type="button" id="qty-minus" aria-label="Decrease quantity">&minus;</button>
+            <input id="pdp-qty" type="number" min="1" value="1" aria-label="Quantity" />
+            <button type="button" id="qty-plus" aria-label="Increase quantity">&plus;</button>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:12px;margin-top:24px;">
+          <button
+            type="button"
+            id="add-to-cart-btn"
+            class="btn btn-primary btn-full"
+            {% if product.stock == 0 %}disabled{% endif %}
+          >
+            {% if product.stock == 0 %}Out of Stock{% else %}Add to Shopping Bag{% endif %}
+          </button>
+          <a id="go-to-cart-link" href="{{ url_for('cart_page') }}" class="btn btn-secondary btn-full" style="display:none;">
+            View Shopping Bag &amp; Checkout
+          </a>
+        </div>
+
+        <div class="pdp-meta-list">
+          <div><strong>Composition &amp; Care:</strong> {{ product.fabric_care }}</div>
+          <div><strong>Shipping:</strong> Free across India above ₹{{ free_shipping_threshold }} (₹{{ standard_shipping_fee }} below).</div>
+          <div><strong>Payment:</strong> Cash on Delivery (COD) available at checkout.</div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div style="margin-top:84px;">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">More from {{ product.category }}</span>
+            <h2 class="section-title">You May Also Appreciate</h2>
+          </div>
+          <a href="{{ url_for('catalogue_page', category=product.category) }}" class="section-link">View All {{ product.category }}</a>
+        </div>
+        <div class="product-grid">
+          {% for product in related_products %}
+            {% include "_product_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const PRODUCT_ID = {{ product.id }};
+  const VARIANTS = {{ product.variants | tojson }};
+
+  const mainPhoto = document.getElementById("pdp-main-photo");
+  document.querySelectorAll(".pdp-thumb").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mainPhoto.src = btn.dataset.src;
+      document.querySelectorAll(".pdp-thumb").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  const colourBox = document.getElementById("colour-options");
+  const sizeBox = document.getElementById("size-options");
+  const colourLabel = document.getElementById("selected-colour-label");
+  const stockLabel = document.getElementById("selected-stock-label");
+  const qtyInput = document.getElementById("pdp-qty");
+  const qtyMinus = document.getElementById("qty-minus");
+  const qtyPlus = document.getElementById("qty-plus");
+  const addBtn = document.getElementById("add-to-cart-btn");
+  const feedback = document.getElementById("pdp-feedback");
+  const viewBagLink = document.getElementById("go-to-cart-link");
+
+  // Unique colours preserving order
+  const colours = [];
+  const seenColours = new Set();
+  for (const v of VARIANTS) {
+    if (!seenColours.has(v.colour)) {
+      seenColours.add(v.colour);
+      colours.push({ colour: v.colour, hex: v.colour_hex });
+    }
+  }
+
+  // Pick initial in-stock variant if available
+  const firstInStock = VARIANTS.find((v) => v.stock > 0) || VARIANTS[0];
+  let selectedColour = firstInStock ? firstInStock.colour : null;
+  let selectedVariant = firstInStock || null;
+
+  function renderColours() {
+    colourBox.innerHTML = "";
+    colours.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "colour-btn" + (c.colour === selectedColour ? " active" : "");
+      btn.innerHTML = `<span class="colour-swatch" style="background:${c.hex}"></span><span>${c.colour}</span>`;
+      btn.addEventListener("click", () => {
+        selectedColour = c.colour;
+        const matching = VARIANTS.filter((v) => v.colour === selectedColour);
+        selectedVariant = matching.find((v) => v.stock > 0) || matching[0] || null;
+        renderColours();
+        renderSizes();
+        syncState();
+      });
+      colourBox.appendChild(btn);
+    });
+  }
+
+  function renderSizes() {
+    sizeBox.innerHTML = "";
+    const matching = VARIANTS.filter((v) => v.colour === selectedColour);
+    matching.forEach((v) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "size-btn" + (selectedVariant && selectedVariant.id === v.id ? " active" : "");
+      btn.textContent = v.size;
+      if (v.stock <= 0) {
+        btn.disabled = true;
+        btn.title = "Out of stock";
+      }
+      btn.addEventListener("click", () => {
+        selectedVariant = v;
+        renderSizes();
+        syncState();
+      });
+      sizeBox.appendChild(btn);
+    });
+  }
+
+  function syncState() {
+    colourLabel.textContent = selectedColour || "Unavailable";
+    if (!selectedVariant || selectedVariant.stock <= 0) {
+      stockLabel.textContent = "Out of stock";
+      stockLabel.style.color = "var(--danger)";
+      addBtn.disabled = true;
+      addBtn.textContent = "Out of Stock";
+      qtyInput.value = 1;
+      qtyInput.max = 1;
+    } else {
+      stockLabel.textContent = `${selectedVariant.stock} in stock`;
+      stockLabel.style.color = "var(--success)";
+      addBtn.disabled = false;
+      addBtn.textContent = "Add to Shopping Bag";
+      qtyInput.max = selectedVariant.stock;
+      if (Number(qtyInput.value) > selectedVariant.stock) {
+        qtyInput.value = selectedVariant.stock;
+      }
+      if (Number(qtyInput.value) < 1) {
+        qtyInput.value = 1;
+      }
+    }
+  }
+
+  qtyMinus.addEventListener("click", () => {
+    const val = Math.max(1, Number(qtyInput.value) - 1);
+    qtyInput.value = val;
+  });
+
+  qtyPlus.addEventListener("click", () => {
+    const max = selectedVariant ? Math.max(1, selectedVariant.stock) : 1;
+    const val = Math.min(max, Number(qtyInput.value) + 1);
+    qtyInput.value = val;
+  });
+
+  qtyInput.addEventListener("change", () => {
+    const max = selectedVariant ? Math.max(1, selectedVariant.stock) : 1;
+    let val = parseInt(qtyInput.value, 10);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > max) val = max;
+    qtyInput.value = val;
+  });
+
+  addBtn.addEventListener("click", async () => {
+    if (!selectedVariant || selectedVariant.stock <= 0) return;
+    const quantity = parseInt(qtyInput.value, 10) || 1;
+    addBtn.disabled = true;
+    addBtn.textContent = "Adding...";
+    feedback.style.display = "none";
+
+    try {
+      const res = await fetch("/api/cart/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: PRODUCT_ID,
+          variant_id: selectedVariant.id,
+          quantity,
+        }),
+      });
+      const data = await res.json();
+      feedback.style.display = "block";
+      if (!res.ok) {
+        feedback.className = "alert alert-error";
+        feedback.textContent = data.error || "Unable to add item to bag.";
+      } else {
+        feedback.className = "alert alert-success";
+        feedback.textContent = `${data.message} (${selectedVariant.size} / ${selectedVariant.colour})`;
+        window.updateHeaderCartBadge(data.cart.item_count);
+        viewBagLink.style.display = "inline-flex";
+      }
+    } catch {
+      feedback.style.display = "block";
+      feedback.className = "alert alert-error";
+      feedback.textContent = "Network error while updating your bag.";
+    } finally {
+      syncState();
+    }
+  });
+
+  renderColours();
+  renderSizes();
+  syncState();
+})();
+</script>
+{% endblock %}

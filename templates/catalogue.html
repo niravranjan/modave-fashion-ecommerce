@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ active_category or 'All Collections' }} — MODAVÉ{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:46px;">
+  <div class="container">
+    <span class="eyebrow">MODAVÉ Catalogue</span>
+    <h1 class="section-title" style="margin-bottom:10px;">
+      {% if active_category %}{{ active_category }}{% else %}All Collections{% endif %}
+    </h1>
+    <p style="color:var(--muted);margin:0;">
+      Showing {{ products|length }} {{ 'piece' if products|length == 1 else 'pieces' }}
+      {% if search_query %}matching "{{ search_query }}"{% endif %}
+    </p>
+
+    <form class="catalogue-toolbar" action="{{ url_for('catalogue_page') }}" method="get">
+      <div class="filter-pills" role="navigation" aria-label="Category filter">
+        <a href="{{ url_for('catalogue_page', q=search_query, sort=active_sort) }}" class="pill {% if not active_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+          <a href="{{ url_for('catalogue_page', category=cat, q=search_query, sort=active_sort) }}" class="pill {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="catalogue-controls">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category }}" />
+        {% endif %}
+        <input
+          type="search"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Filter by keyword..."
+          class="input"
+          aria-label="Search within catalogue"
+        />
+        <select name="sort" class="input" aria-label="Sort products" onchange="this.form.submit()">
+          <option value="newest" {% if active_sort == 'newest' %}selected{% endif %}>Sort: Newest</option>
+          <option value="featured" {% if active_sort == 'featured' %}selected{% endif %}>Sort: Trending</option>
+          <option value="price_asc" {% if active_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if active_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" name="inStock" value="1" {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()" />
+          In stock only
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      </div>
+    </form>
+
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No pieces match your selection</h3>
+        <p>Try clearing your search keyword or switching categories to explore the full MODAVÉ wardrobe.</p>
+        <a href="{{ url_for('catalogue_page') }}" class="btn btn-primary">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
